@@ -12,6 +12,8 @@ pub mod console;
 pub mod errors;
 pub mod filter;
 pub mod log_file;
+#[cfg(feature = "telemetry")]
+pub mod telemetry;
 pub mod testing;
 #[cfg(feature = "tokio")]
 pub mod tokio;

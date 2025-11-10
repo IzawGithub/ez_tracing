@@ -122,6 +122,20 @@ clap = ["dep:clap"]
 # Enable configuring log files from the CLI
 clap-log-file = ["clap"]
 
+# Enable exporting trace to Opentelemetry compatible server
+telemetry = [
+    "dep:dyn-clone",
+    "dep:url",
+    "dep:opentelemetry",
+    "dep:opentelemetry-appender-tracing",
+    "dep:opentelemetry-otlp",
+    "dep:opentelemetry-semantic-conventions",
+    "dep:opentelemetry_sdk",
+    "dep:tracing-opentelemetry",
+]
+# Enable exporting to Opentelemtry compatible server that need an authentication mechanism
+telemetry-auth = ["dep:base64", "dep:secrecy", "telemetry"]
+
 # Enable creating items with de/serialization
 serde = [
     "dep:serde",
