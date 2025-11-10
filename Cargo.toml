@@ -87,6 +87,29 @@ serde_json = "1.0.145"
 tokio = { version = "1.48.0", features = ["macros", "rt", "rt-multi-thread", "tracing"] }
 
 [features]
+# Choose the default verbosity of the `Console`
+# If multiple are choosed, this will select the lowest verbosity level.
+# (IE: `Error` before `Warn`)
+# If none are chosen, will default to `Warn`.
+verbosity-off = []
+verbosity-error = []
+verbosity-warn = []
+verbosity-info = []
+verbosity-debug = []
+verbosity-trace = []
+
+# Remove from compilation logs message below a certain verbosity.
+# This is most useful for release build or benchmark.
+# This means that even if the log level is lower than the level, there will be *no way* to get them.
+compile-verbosity-off = ["tracing/max_level_off"]
+compile-verbosity-error = ["tracing/max_level_error"]
+compile-verbosity-warn = ["tracing/max_level_warn"]
+compile-verbosity-info = ["tracing/max_level_info"]
+compile-verbosity-debug = ["tracing/max_level_debug"]
+compile-verbosity-trace = ["tracing/max_level_trace"]
+
+# -- Optional --
+
 # Add support for [bon builders](https://github.com/elastio/bon).
 # They are nicer to work with than raw structs, but compile time will be increased.
 bon = ["dep:bon"]
