@@ -150,6 +150,30 @@ json-schema = ["dep:schemars", "serde"]
 # Enable the tokio console
 tokio = ["dep:console-subscriber"]
 
+[[test]]
+name = "cli"
+required-features = ["clap"]
+
+[[test]]
+name = "default"
+required-features = ["serde"]
+
+[[test]]
+name = "generate_json_schema"
+required-features = ["json-schema"]
+
+[[test]]
+name = "serde"
+required-features = ["serde"]
+
+[[test]]
+name = "telemetry"
+required-features = ["telemetry", "telemetry-auth", "tokio"]
+
+[[test]]
+name = "tokio_console"
+required-features = ["tokio"]
+
 # Dev specific optimisation
 
 [profile.dev.package.insta]
