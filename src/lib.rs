@@ -17,5 +17,6 @@ pub mod telemetry;
 pub mod testing;
 #[cfg(feature = "tokio")]
 pub mod tokio;
+pub mod tracer;
 // Re-export of Tokio [`tracing`]
 pub use tracing;
