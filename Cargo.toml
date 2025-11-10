@@ -18,6 +18,64 @@ repository = "https://github.com/IzawGithub/ez_tracing"
 description = "Tracing, made easy"
 
 [dependencies]
+# Get standard directory for all differents OSes
+dirs = "6.0.0"
+# Disable mutants tests for specific function
+mutants = "0.0.3"
+# Errors with backtraces
+snafu = "0.8.9"
+# Macro to generate code for enums
+strum = { version = "0.27.2", features = ["derive"] }
+# Scope functions
+tap = "1.0.1"
+# Main trace
+tracing = "0.1.41"
+# Write to a log file
+tracing-appender = "0.2.3"
+# Collect trace data
+tracing-subscriber = { version = "0.3.20", features = ["fmt"] }
+
+# -- Optional --
+
+# Implement the builder pattern
+bon = { version = "3.8.1", optional = true }
+
+### -- Auth --
+
+base64 = { version = "0.22.1", optional = true }
+dyn-clone = { version = "1.0.20", optional = true }
+secrecy = { version = "0.10.3", optional = true }
+
+## -- Chrono --
+
+chrono = { version = "0.4.42", default-features = false, features = ["now"], optional = true }
+
+## -- Clap --
+
+clap = { version = "4.5.51", features = ["derive"], optional = true }
+
+## -- Serialization --
+
+serde = { version = "1.0.228", features = ["derive"], optional = true }
+typetag = { version = "0.2.21", optional = true }
+
+### -- JSON schema --
+
+schemars = { version = "1.1.0", features = ["url2"], optional = true }
+
+## -- Telemetry --
+
+opentelemetry = { version = "0.31.0", optional = true }
+opentelemetry-appender-tracing = { version = "0.31.1", optional = true }
+opentelemetry-otlp = { version = "0.31.0", features = ["serialize", "reqwest-rustls"], optional = true }
+opentelemetry-semantic-conventions = { version = "0.31.0", optional = true }
+opentelemetry_sdk = { version = "0.31.0", optional = true }
+tracing-opentelemetry = { version = "0.32.0", optional = true }
+url = { version = "2.5.7", optional = true }
+
+## -- Tokio debug console --
+
+console-subscriber = { version = "0.5.0", optional = true }
 
 [dev-dependencies]
 
