@@ -7,5 +7,6 @@
 
 extern crate alloc;
 
+pub(crate) mod common;
 // Re-export of Tokio [`tracing`]
 pub use tracing;
