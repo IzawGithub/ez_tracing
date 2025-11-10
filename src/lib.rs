@@ -11,6 +11,7 @@ pub(crate) mod common;
 pub mod console;
 pub mod errors;
 pub mod filter;
+pub mod log_file;
 pub mod testing;
 #[cfg(feature = "tokio")]
 pub mod tokio;

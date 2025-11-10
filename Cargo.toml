@@ -114,6 +114,9 @@ compile-verbosity-trace = ["tracing/max_level_trace"]
 # They are nicer to work with than raw structs, but compile time will be increased.
 bon = ["dep:bon"]
 
+# Add the creation date to the start of the log file
+chrono = ["dep:chrono"]
+
 # Enable configuring the console from the CLI
 clap = ["dep:clap"]
 # Enable configuring log files from the CLI
