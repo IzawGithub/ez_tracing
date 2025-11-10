@@ -130,6 +130,9 @@ serde = [
 # Enable creating a JSON schema for de/serializable struct
 json-schema = ["dep:schemars", "serde"]
 
+# Enable the tokio console
+tokio = ["dep:console-subscriber"]
+
 # Dev specific optimisation
 
 [profile.dev.package.insta]

@@ -12,5 +12,7 @@ pub mod console;
 pub mod errors;
 pub mod filter;
 pub mod testing;
+#[cfg(feature = "tokio")]
+pub mod tokio;
 // Re-export of Tokio [`tracing`]
 pub use tracing;
