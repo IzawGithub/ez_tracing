@@ -1,8 +1,10 @@
+use core::fmt;
+
 use tracing::level_filters::LevelFilter as TracingFilter;
 use tracing_appender::rolling::Rotation as TracingRotation;
 
 /// Defines the different level of verbosity for traces.
-#[derive(Debug, Clone, Copy, Eq, PartialEq, strum::Display)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[cfg_attr(
     feature = "clap",
     derive(clap::ValueEnum),
@@ -17,6 +19,20 @@ pub enum Verbosity {
     Info,
     Debug,
     Trace,
+}
+
+impl fmt::Display for Verbosity {
+    #[inline]
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match *self {
+            Self::Off => write!(f, "Off"),
+            Self::Error => write!(f, "Error"),
+            Self::Warn => write!(f, "Warn"),
+            Self::Info => write!(f, "Info"),
+            Self::Debug => write!(f, "Debug"),
+            Self::Trace => write!(f, "Trace"),
+        }
+    }
 }
 
 /// Vendored version of [clap_verbosity_flag](https://github.com/clap-rs/clap-verbosity-flag)
@@ -38,7 +54,7 @@ impl From<Verbosity> for TracingFilter {
 }
 
 /// Newtype for [`TracingRotation`] for de/serialization support.
-#[derive(Debug, Clone, Copy, Eq, PartialEq, strum::Display)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[cfg_attr(
     feature = "clap",
     derive(clap::ValueEnum),
@@ -51,6 +67,18 @@ pub enum Rotation {
     Hourly,
     Daily,
     Never,
+}
+
+impl fmt::Display for Rotation {
+    #[inline]
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match *self {
+            Self::Minutely => write!(f, "Minutely"),
+            Self::Hourly => write!(f, "Hourly"),
+            Self::Daily => write!(f, "Daily"),
+            Self::Never => write!(f, "Never"),
+        }
+    }
 }
 
 impl From<Rotation> for TracingRotation {
