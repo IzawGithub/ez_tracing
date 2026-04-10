@@ -65,7 +65,7 @@ pub struct Telemetry {
 }
 
 // Too annoying to test
-#[mutants::skip]
+#[cfg_attr(test, mutants::skip)]
 impl PartialEq for Telemetry {
     #[inline]
     fn eq(&self, other: &Self) -> bool {

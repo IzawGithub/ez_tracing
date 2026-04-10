@@ -20,8 +20,6 @@ description = "Tracing, made easy"
 [dependencies]
 # Get standard directory for all differents OSes
 dirs = "6.0.0"
-# Disable mutants tests for specific function
-mutants = "0.0.3"
 # Errors with backtraces
 snafu = "0.9.0"
 # Macro to generate code for enums
@@ -81,6 +79,8 @@ console-subscriber = { version = "0.5.0", optional = true }
 insta = { version = "1.47.2", features = ["json", "redactions"] }
 # Check that logs are transformed to trace
 log = "0.4.29"
+# Disable mutants tests for specific function
+mutants = "0.0.4"
 serde_json = "1.0.149"
 # Check that Tokio console work
 tokio = { version = "1.52.1", features = ["macros", "rt", "rt-multi-thread", "tracing"] }
