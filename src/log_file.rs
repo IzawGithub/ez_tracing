@@ -140,7 +140,7 @@ impl LogFile {
     // Defaults
 
     fn default_folder() -> PathBuf {
-        dirs::state_dir().unwrap_or_else(|| "./logs".into())
+        "./logs".into()
     }
 
     const fn default_name() -> &'static str {
