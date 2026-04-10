@@ -1,7 +1,6 @@
 use core::slice::Iter;
 use std::collections::HashMap;
 
-use tap::prelude::*;
 use tracing_subscriber::filter::Targets;
 
 pub use crate::common::Verbosity;
@@ -114,11 +113,11 @@ struct TranslateFilter;
 #[cfg_attr(test, mutants::skip)]
 impl TranslateFilter {
     fn debug_success_verbosity(filters: &[Filter]) {
-        filters
+        let filtered = filters
             .iter()
             .map(|filter| format!("{filter:?}"))
             .collect::<Box<[_]>>()
-            .join("\n")
-            .tap(|filtered| tracing::debug!("Filtered crate: '{filtered}'"));
+            .join("\n");
+        tracing::debug!("Filtered crate: '{filtered}'");
     }
 }
