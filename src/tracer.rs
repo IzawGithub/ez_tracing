@@ -1,43 +1,37 @@
+pub mod errors;
 pub mod guard;
 
-use snafu::prelude::*;
 use tracing::instrument;
 use tracing_subscriber::{layer::SubscriberExt as _, prelude::*};
 
+#[cfg(feature = "log_file")]
+use crate::log_file::LogFile;
 #[cfg(feature = "telemetry")]
-use super::telemetry::Telemetry;
+use crate::telemetry::Telemetry;
 #[cfg(feature = "tokio")]
-use super::tokio::Tokio;
-use super::{
-    common::Verbosity,
+use crate::tokio::Tokio;
+use crate::{
     console::Console,
-    errors::{EErrorTracer, InitSubscriberSnafu},
     filter::{Filter, IterFilter as _},
-    log_file::LogFile,
     tracer::guard::TracerGuard,
 };
 
-/// The main struct of the crate.
+/// The main way struct of the crate.
 ///
-/// Enable the configuration of a global tracer.
+/// Used to configure a global tracer.
 ///
 /// ## Examples
 ///
 /// ```
-/// # use ez_tracing::errors::EErrorTracer;
+/// #[cfg(feature = "log_file")]
+/// use ez_tracing::log_file::{LogFile, Rotation};
 /// #[cfg(feature = "telemetry")]
 /// use ez_tracing::telemetry::Telemetry;
 /// #[cfg(feature = "tokio")]
 /// use ez_tracing::tokio::Tokio;
-/// use ez_tracing::{
-///     console::{Console, Verbosity},
-///     filter::Filter,
-///     log_file::{LogFile, Rotation},
-///     tracer::Tracer,
-/// };
+/// use ez_tracing::{Verbosity, console::Console, filter::Filter, tracer::Tracer};
 ///
-/// # #[snafu::report]
-/// # fn main() -> Result<(), EErrorTracer> {
+/// # fn main() -> miette::Result<()> {
 /// Tracer {
 ///     console: Console {
 ///         verbosity: Verbosity::Warn,
@@ -46,6 +40,7 @@ use super::{
 ///         crate_name: "noisy_crate".to_owned(),
 ///         verbosity: Verbosity::Off,
 ///     }],
+///     #[cfg(feature = "log_file")]
 ///     log_file: Some(LogFile {
 ///         folder: std::path::PathBuf::from("./logs"),
 ///         name: "ez_tracing".to_owned(),
@@ -75,16 +70,17 @@ use super::{
 ///             .crate_name("noisy_crate")
 ///             .verbosity(Verbosity::Off)
 ///             .build(),
-///     ])
-///     .log_file(
-///         LogFile::builder()
-///             .folder("./logs")
-///             .name("ez_tracing")
-///             .max_files(7)
-///             .rotation(Rotation::Never)
-///             .verbosity(Verbosity::Trace)
-///             .build(),
-///     );
+///     ]);
+/// #[cfg(all(feature = "bon", feature = "log_file"))]
+/// let tracer_builder = tracer_builder.log_file(
+///     LogFile::builder()
+///         .folder("./logs")
+///         .name("ez_tracing")
+///         .max_files(7)
+///         .rotation(Rotation::Never)
+///         .verbosity(Verbosity::Trace)
+///         .build(),
+/// );
 /// #[cfg(all(feature = "bon", feature = "telemetry"))]
 /// let tracer_builder = tracer_builder.telemetry(
 ///     Telemetry::builder()
@@ -129,6 +125,7 @@ pub struct Tracer {
     #[cfg_attr(feature = "clap", clap(skip))]
     pub filters: Vec<Filter>,
     /// Options to configure tracing to a file.
+    #[cfg(feature = "log_file")]
     #[cfg_attr(all(feature = "clap", not(feature = "clap-log-file")), clap(skip))]
     #[cfg_attr(feature = "clap-log-file", clap(flatten))]
     pub log_file: Option<LogFile>,
@@ -151,9 +148,11 @@ impl Tracer {
     /// This start the global tracer, and enables different layer:
     ///   - [`Console`]: Using the
     ///     [`create_std_layer`](`Console::create_std_layer`) method.
-    ///   - [`File`](LogFile): If `log_file` is set, using the
-    ///     [`create_file_layer`](`LogFile::try_create_file_layer`) method.
     ///   - [`Filter`]: Change the tracing level of specific crates.
+    ///   - If the `log_file`feature is enabled:
+    ///     - [`File`](LogFile): If `log_file` is set, using the
+    ///       [`try_create_file_layer`](`LogFile::try_create_file_layer`)
+    ///       method.
     ///   - If the `tokio` feature is enabled:
     ///     - [`Tokio`]: If `tokio` is set, enable the [`Tokio
     ///       console`](console_subscriber::ConsoleLayer) layer.
@@ -174,134 +173,100 @@ impl Tracer {
     /// There are multiple potential [`EErrorTracer`] that can happen.
     /// You can see an example on how to handle them in the
     /// `tests/error_handling.rs` file.
-    #[instrument(
-        ret(level = tracing::Level::TRACE),
-        err(level = tracing::Level::WARN),
-    )]
     #[inline]
-    pub fn try_setup_tracer(&self) -> Result<TracerGuard, EErrorTracer> {
-        let (guard, registry) = self.create_tracer()?;
+    pub fn try_setup_tracer(&self) -> Result<TracerGuard, errors::TrySetupTracer> {
+        let (guard, registry) = self.try_create_tracer()?;
 
         registry
             .try_init()
-            .with_context(|_| InitSubscriberSnafu)
+            .map_err(|_err| errors::InitSubscriber)
             .inspect(|&()| {
-                TranslateLogger::info_success_tracer(self);
+                tracing::info!("Finished setting up tracer");
                 tracing::trace!("{self:?}");
             })
+            .map_err(Into::<errors::TrySetupTracer>::into)
             .map(|()| guard)
     }
 
-    /// Aggregates the different layers, and return a single
+    /// Try to aggregates the different layers, and return a single
     /// [`tracing::Subscriber`] with it's guard that can be used for a function,
     /// or in our case, to initiate the global subscriber.
-    pub(crate) fn create_tracer(
+    #[cfg_attr(
+        not(any(feature = "log_file", feature = "telemetry", feature = "tokio")),
+        expect(clippy::unnecessary_wraps, unused_mut, reason = "Features locked")
+    )]
+    pub(crate) fn try_create_tracer(
         &self,
-    ) -> Result<(TracerGuard, impl tracing::Subscriber), EErrorTracer> {
+    ) -> Result<(TracerGuard, impl tracing::Subscriber), errors::TrySetupTracer> {
         let mut guard = TracerGuard::default();
-
         let std_layer = self.console.create_std_layer();
         let filter_layer = self.filters.iter().create_filter_layer();
-        let file_layer = self
-            .log_file
-            .as_ref()
-            .map(|log_file| log_file.try_create_file_layer())
-            .transpose()?
-            .map(|(file_layer, file_guard)| {
-                guard.file_guard = Some(file_guard);
-                file_layer
-            });
 
         let registry = tracing_subscriber::registry()
             .with(std_layer)
-            .with(file_layer)
             .with(filter_layer);
+
+        #[cfg(feature = "log_file")]
+        let registry = {
+            use crate::log_file;
+
+            let file_layer = self
+                .log_file
+                .as_ref()
+                .map(|log_file| log_file.try_create_file_layer())
+                .transpose()
+                .map_err(Into::<log_file::errors::LogFile>::into)
+                .map_err(Into::<errors::TrySetupTracer>::into)?
+                .map(|(file_layer, file_guard)| {
+                    guard.file_guard = Some(file_guard);
+                    file_layer
+                });
+            tracing::debug!("Enabled file layer");
+            registry.with(file_layer)
+        };
 
         #[cfg(feature = "tokio")]
         let registry = {
             let console_layer = self.tokio.as_ref().map(Tokio::create_console_layer);
+            tracing::debug!("Enabled Tokio layer.");
             registry.with(console_layer)
         };
 
         #[cfg(feature = "telemetry")]
         let registry = {
-            let logger_layer = self
-                .telemetry
-                .as_ref()
-                .map(Telemetry::try_create_logger)
-                .transpose()
-                .inspect(|_| TranslateLogger::debug_setup_telemetry_logger())?;
+            // let logger_layer = self
+            //     .telemetry
+            //     .as_ref()
+            //     .map(Telemetry::try_create_logger)
+            //     .transpose()
+            //     .map_err(Into::<telemetry::errors::Telemetry>::into)
+            //     .map_err(Into::<errors::TrySetupTracer>::into)
+            //     .inspect(|_| tracing::debug!("Enabled telemetry logger layer."))?;
+
+            use crate::telemetry;
             let metrics_layer = self
                 .telemetry
                 .as_ref()
                 .map(Telemetry::try_create_metrics)
                 .transpose()
-                .inspect(|_| TranslateLogger::debug_setup_telemetry_metrics())?;
+                .map_err(Into::<telemetry::errors::Telemetry>::into)
+                .map_err(Into::<errors::TrySetupTracer>::into)
+                .inspect(|_| tracing::debug!("Enabled telemetry metrics layer."))?;
             let tracer_layer = self
                 .telemetry
                 .as_ref()
                 .map(Telemetry::try_create_tracer)
                 .transpose()
-                .inspect(|_| TranslateLogger::debug_setup_telemetry_tracer())?;
+                .map_err(Into::<telemetry::errors::Telemetry>::into)
+                .map_err(Into::<errors::TrySetupTracer>::into)
+                .inspect(|_| tracing::debug!("Enabled telemetry tracer layer."))?;
 
             registry
-                .with(logger_layer)
+                // .with(logger_layer)
                 .with(metrics_layer)
                 .with(tracer_layer)
         };
 
         Ok((guard, registry))
-    }
-}
-
-struct TranslateLogger;
-#[cfg_attr(test, mutants::skip)]
-impl TranslateLogger {
-    fn info_success_tracer(tracer: &Tracer) {
-        tracing::info!(
-            "Finished setting up tracer:
-                Console log level: '{console_verbosity}'.
-                File log level: '{file_verbosity}'.",
-            console_verbosity = tracer.console.verbosity,
-            file_verbosity = tracer
-                .log_file
-                .as_ref()
-                .map_or_else(|| Verbosity::Off, |log_file| log_file.verbosity)
-        );
-    }
-
-    #[cfg(feature = "telemetry")]
-    fn debug_setup_telemetry_logger() {
-        tracing::debug!("Enabled telemetry span layer.");
-    }
-
-    #[cfg(feature = "telemetry")]
-    fn debug_setup_telemetry_tracer() {
-        tracing::debug!("Enabled telemetry tracer layer.");
-    }
-
-    #[cfg(feature = "telemetry")]
-    fn debug_setup_telemetry_metrics() {
-        tracing::debug!("Enabled telemetry metrics layer.");
-    }
-}
-
-#[cfg(test)]
-#[cfg_attr(coverage_nightly, coverage(off))]
-mod tests {
-    use super::*;
-
-    #[cfg(feature = "clap")]
-    #[test]
-    fn clap() {
-        use clap::CommandFactory as _;
-
-        #[derive(clap::Parser)]
-        struct Command {
-            #[command(flatten)]
-            pub tracer: Tracer,
-        }
-
-        Command::command().debug_assert();
     }
 }

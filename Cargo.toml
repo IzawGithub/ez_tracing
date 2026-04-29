@@ -22,18 +22,10 @@ description = "Tracing, made easy"
 miette = { version = "7.6.0", default-features = false }
 # Main trace
 tracing = "0.1.44"
-# Write to a log file
-tracing-appender = "0.2.5"
 # Collect trace data
 tracing-subscriber = { version = "0.3.23", features = ["fmt"] }
 
 # -- Optional --
-
-## -- Auth --
-
-base64 = { version = "0.22.1", optional = true }
-dyn-clone = { version = "1.0.20", optional = true }
-secrecy = { version = "0.10.3", optional = true }
 
 ## -- Builder --
 
@@ -47,6 +39,10 @@ chrono = { version = "0.4.44", default-features = false, features = ["now"], opt
 
 clap = { version = "4.6.1", features = ["derive"], optional = true }
 
+## -- File --
+
+tracing-appender = { version = "0.2.5", optional = true }
+
 ## -- Serialization --
 
 serde = { version = "1.0.228", features = ["derive"], optional = true }
@@ -58,13 +54,11 @@ schemars = { version = "1.2.1", features = ["url2"], optional = true }
 
 ## -- Telemetry --
 
-opentelemetry = { version = "0.31.0", optional = true }
-opentelemetry-appender-tracing = { version = "0.31.1", optional = true }
-opentelemetry-otlp = { version = "0.31.1", features = ["serialize", "reqwest-rustls"], optional = true }
-opentelemetry-semantic-conventions = { version = "0.31.0", optional = true }
+opentelemetry = { version = "0.31.0", default-features = false, optional = true }
+opentelemetry-otlp = { version = "0.31.1", default-features = false, features = ["http-proto", "metrics", "trace"], optional = true }
 opentelemetry_sdk = { version = "0.31.0", optional = true }
 tracing-opentelemetry = { version = "0.32.1", optional = true }
-url = { version = "2.5.8", optional = true }
+url = { version = "2.5.8", default-features = false, optional = true }
 
 ## -- Tokio debug console --
 
@@ -110,7 +104,9 @@ compile-verbosity-trace = ["tracing/max_level_trace"]
 # They are nicer to work with than raw structs, but compile time will be increased.
 bon = ["dep:bon"]
 
-# Add the creation date to the start of the log file
+# Log file
+log_file = ["tracing-appender"]
+## Add the creation date to the start of the log file
 chrono = ["dep:chrono"]
 
 # Enable configuring the console from the CLI
@@ -120,23 +116,18 @@ clap-log-file = ["clap"]
 
 # Enable exporting trace to Opentelemetry compatible server
 telemetry = [
-    "dep:dyn-clone",
     "dep:url",
     "dep:opentelemetry",
-    "dep:opentelemetry-appender-tracing",
     "dep:opentelemetry-otlp",
-    "dep:opentelemetry-semantic-conventions",
     "dep:opentelemetry_sdk",
     "dep:tracing-opentelemetry",
 ]
-# Enable exporting to Opentelemtry compatible server that need an authentication mechanism
-telemetry-auth = ["dep:base64", "dep:secrecy", "telemetry"]
 
 # Enable creating items with de/serialization
 serde = [
     "dep:serde",
     "dep:typetag",
-    "secrecy?/serde",
+    "opentelemetry-otlp?/serialize",
     "url?/serde",
     "insta/json",
 ]
@@ -153,6 +144,10 @@ required-features = ["clap"]
 [[test]]
 name = "default"
 required-features = ["serde"]
+
+[[test]]
+name = "error_handling"
+required-features = ["log_file"]
 
 [[test]]
 name = "generate_json_schema"
@@ -272,7 +267,7 @@ panic = "deny"
 panic_in_result_fn = "deny"
 partial_pub_fields = "deny"
 pathbuf_init_then_push = "deny"
-pattern_type_mismatch = "warn"
+pattern_type_mismatch = "allow"
 pointer_format = "warn"
 precedence_bits = "deny"
 print_stderr = "deny"
@@ -305,7 +300,6 @@ str_to_string = "deny"
 string_add = "deny"
 string_lit_chars_any = "deny"
 string_slice = "warn"
-string_to_string = "deny"
 suspicious_xor_used_as_pow = "deny"
 # Blocked by https://github.com/rust-lang/rust-clippy/issues/11024
 tests_outside_test_module = "allow"

@@ -19,8 +19,10 @@ use tracing_subscriber::{
     registry::LookupSpan,
 };
 
-pub use crate::common::Verbosity;
-use crate::filter::{Filter, IterFilter as _};
+use crate::{
+    Verbosity,
+    filter::{Filter, IterFilter as _},
+};
 
 #[derive(Debug, Default)]
 struct BufferWritter(Arc<Mutex<Vec<u8>>>);
@@ -84,8 +86,8 @@ impl Default for Testing {
 
 impl Testing {
     /// Execute a function and return what was traced during it's execution.
-    #[must_use]
     #[inline]
+    #[must_use]
     pub fn trace_function<Function: Fn()>(&self, function: Function) -> Box<[String]> {
         let buffer = BufferWritter::default();
 

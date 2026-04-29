@@ -7,11 +7,11 @@
 
 extern crate alloc;
 
-pub(crate) mod common;
 pub mod console;
-pub mod errors;
 pub mod filter;
+#[cfg(feature = "log_file")]
 pub mod log_file;
+pub(crate) mod macros;
 #[cfg(feature = "telemetry")]
 pub mod telemetry;
 pub mod testing;
