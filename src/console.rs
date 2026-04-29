@@ -8,7 +8,7 @@ use tracing_subscriber::{
     registry::LookupSpan,
 };
 
-pub use super::common::Verbosity;
+use crate::Verbosity;
 
 /// ## Examples
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
@@ -46,6 +46,38 @@ impl Default for Console {
 }
 
 impl Console {
+    cfg_select! {
+        feature = "verbosity-off" => {
+            const fn default_verbosity() -> Verbosity {
+                Verbosity::Off
+            }
+        } feature = "verbosity-error" => {
+            const fn default_verbosity() -> Verbosity {
+                Verbosity::Error
+            }
+        } feature = "verbosity-warn" => {
+            const fn default_verbosity() -> Verbosity {
+                Verbosity::Warn
+            }
+        } feature = "verbosity-info" => {
+            const fn default_verbosity() -> Verbosity {
+                Verbosity::Info
+            }
+        } feature = "verbosity-debug" => {
+            const fn default_verbosity() -> Verbosity {
+                Verbosity::Debug
+            }
+        } feature = "verbosity-trace" => {
+            const fn default_verbosity() -> Verbosity {
+                Verbosity::Trace
+            }
+        } _ => {
+            const fn default_verbosity() -> Verbosity {
+                Verbosity::Warn
+            }
+        }
+    }
+
     /// Create a layer that logs to the console.
     ///
     /// Every message that is under [`Level::Warn`] goes to [`io::stdout`], and
@@ -65,23 +97,5 @@ impl Console {
             // Doesn't work... https://github.com/tokio-rs/tracing/issues/3094
             // .map_fmt_fields(MakeExt::debug_alt)
             .with_filter(Into::<LevelFilter>::into(self.verbosity))
-    }
-
-    const fn default_verbosity() -> Verbosity {
-        if cfg!(feature = "verbosity-off") {
-            Verbosity::Off
-        } else if cfg!(feature = "verbosity-error") {
-            Verbosity::Error
-        } else if cfg!(feature = "verbosity-warn") {
-            Verbosity::Warn
-        } else if cfg!(feature = "verbosity-info") {
-            Verbosity::Info
-        } else if cfg!(feature = "verbosity-debug") {
-            Verbosity::Debug
-        } else if cfg!(feature = "verbosity-trace") {
-            Verbosity::Trace
-        } else {
-            Verbosity::Warn
-        }
     }
 }
