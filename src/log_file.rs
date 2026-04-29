@@ -1,17 +1,57 @@
 pub mod errors;
 
-use std::path::{Path, PathBuf};
+use core::fmt;
+use std::path::PathBuf;
 
-use snafu::prelude::*;
 use tracing::level_filters::LevelFilter;
 use tracing_appender::{
     non_blocking::{NonBlockingBuilder, WorkerGuard},
     rolling::{Builder as RollingBuilder, Rotation as TracingRotation},
 };
-use tracing_subscriber::{Layer as _, fmt, registry::LookupSpan};
+use tracing_subscriber::{Layer as _, fmt as TracingFmt, registry::LookupSpan};
 
-use super::log_file::errors::{EErrorLogFile, RollingFileSnafu};
-pub use crate::common::{Rotation, Verbosity};
+use crate::Verbosity;
+
+/// Newtype for [`tracing_appender::rolling::Rotation`] for de/serialization
+/// support.
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+#[cfg_attr(
+    feature = "clap",
+    derive(clap::ValueEnum),
+    clap(rename_all = "verbatim")
+)]
+#[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
+pub enum Rotation {
+    Minutely,
+    Hourly,
+    Daily,
+    Never,
+}
+
+impl fmt::Display for Rotation {
+    #[inline]
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match *self {
+            Self::Minutely => write!(f, "Minutely"),
+            Self::Hourly => write!(f, "Hourly"),
+            Self::Daily => write!(f, "Daily"),
+            Self::Never => write!(f, "Never"),
+        }
+    }
+}
+
+impl From<Rotation> for TracingRotation {
+    #[inline]
+    fn from(rotation: Rotation) -> Self {
+        match rotation {
+            Rotation::Minutely => Self::MINUTELY,
+            Rotation::Hourly => Self::HOURLY,
+            Rotation::Daily => Self::DAILY,
+            Rotation::Never => Self::NEVER,
+        }
+    }
+}
 
 /// Configure how to log to 1 or multiple files.
 #[derive(Debug, Clone, Eq, PartialEq)]
@@ -99,7 +139,7 @@ impl LogFile {
     /// Create a layer that log to a file.
     pub(crate) fn try_create_file_layer<S>(
         &self,
-    ) -> Result<(impl tracing_subscriber::Layer<S>, WorkerGuard), EErrorLogFile>
+    ) -> Result<(impl tracing_subscriber::Layer<S>, WorkerGuard), errors::TryCreateFileLayer>
     where
         S: tracing::Subscriber + for<'a> LookupSpan<'a>,
     {
@@ -110,16 +150,14 @@ impl LogFile {
             prefix = self.name
         );
         #[cfg(not(feature = "chrono"))]
-        let prefix = self.name.clone();
+        let prefix = self.name.as_str();
         RollingBuilder::new()
             .max_log_files(self.max_files)
             .rotation(Into::<TracingRotation>::into(self.rotation))
             .filename_prefix(prefix)
             .filename_suffix("log")
             .build(&self.folder)
-            .with_context(|_| RollingFileSnafu {
-                path: self.folder.clone().join(&self.name),
-            })
+            .map_err(|reason| errors::Rolling::new(self.folder.clone(), &reason))
             .map(|rolling_appender| {
                 NonBlockingBuilder::default()
                     .lossy(true)
@@ -127,14 +165,20 @@ impl LogFile {
             })
             .map(|(rolling_file, guard)| {
                 (
-                    fmt::layer()
+                    TracingFmt::layer()
                         .with_writer(rolling_file)
                         .with_ansi(false)
                         .with_filter(Into::<LevelFilter>::into(self.verbosity)),
                     guard,
                 )
             })
-            .inspect(|_| TranslateLogFile::info_setup_file(&self.folder))
+            .map_err(Into::<errors::TryCreateFileLayer>::into)
+            .inspect(|_| {
+                tracing::debug!(
+                    "File layer logging at '{path}'",
+                    path = self.folder.display()
+                );
+            })
     }
 
     // Defaults
@@ -157,16 +201,5 @@ impl LogFile {
 
     const fn default_verbosity() -> Verbosity {
         Verbosity::Debug
-    }
-}
-
-struct TranslateLogFile;
-#[cfg_attr(test, mutants::skip)]
-impl TranslateLogFile {
-    fn info_setup_file(path: &Path) {
-        tracing::info!(
-            "Enabled file layer, logging at '{path}'",
-            path = path.to_string_lossy()
-        );
     }
 }

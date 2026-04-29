@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 use tracing_subscriber::filter::Targets;
 
-pub use crate::common::Verbosity;
+use crate::Verbosity;
 
 /// Filters what crate get traced, and at what level.
 ///
@@ -14,7 +14,7 @@ pub use crate::common::Verbosity;
 /// ## Examples
 ///
 /// ```
-/// use ez_tracing::filter::{Filter, Verbosity};
+/// use ez_tracing::{Verbosity, filter::Filter};
 ///
 /// Filter {
 ///     crate_name: "noisy_crate".to_owned(),
