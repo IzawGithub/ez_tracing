@@ -1,0 +1,9 @@
+---
+source: src/tests/errors/log_file.rs
+expression: actual
+---
+[33mez_tracing::log_file::errors::Rolling[0m
+
+  [33m⚠[0m Could not create rolling file at path `0xDEADBEEF`.
+  [33m│[0m 	 Reason: `0xDEADBEEF`
+[36m  help: [0mCheck permission?

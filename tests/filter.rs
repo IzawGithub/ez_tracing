@@ -1,6 +1,6 @@
 use ez_tracing::{
-    console::{Console, Verbosity},
-    errors::EErrorTracer,
+    Verbosity,
+    console::Console,
     filter::Filter,
     testing::Testing,
     tracer::Tracer,
@@ -8,8 +8,7 @@ use ez_tracing::{
 };
 
 #[test]
-#[snafu::report]
-fn filter() -> Result<(), EErrorTracer> {
+fn filter() -> miette::Result<()> {
     let filters = vec![Filter {
         crate_name: "filter".to_owned(),
         verbosity: Verbosity::Off,

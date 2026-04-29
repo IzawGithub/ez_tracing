@@ -5,7 +5,7 @@ use clap::{
         styling::{AnsiColor, Effects, Style},
     },
 };
-use ez_tracing::{errors::EErrorTracer, testing::Testing, tracer::Tracer, tracing};
+use ez_tracing::{testing::Testing, tracer::Tracer, tracing};
 
 // Style taken from https://github.com/crate-ci/clap-cargo
 
@@ -40,8 +40,7 @@ pub struct Args {
 }
 
 #[test]
-#[snafu::report]
-fn cli() -> Result<(), EErrorTracer> {
+fn cli() -> miette::Result<()> {
     let args = Args::try_parse().unwrap_or_default();
     let _guard = args.tracer.try_setup_tracer()?;
 

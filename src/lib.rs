@@ -15,6 +15,9 @@ pub mod log_file;
 #[cfg(feature = "telemetry")]
 pub mod telemetry;
 pub mod testing;
+#[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
+mod tests;
 #[cfg(feature = "tokio")]
 pub mod tokio;
 pub mod tracer;

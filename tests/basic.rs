@@ -1,13 +1,7 @@
-use ez_tracing::{
-    console::{Console, Verbosity},
-    errors::EErrorTracer,
-    testing::Testing,
-    tracer::Tracer,
-};
+use ez_tracing::{Verbosity, console::Console, testing::Testing, tracer::Tracer};
 
 #[test]
-#[snafu::report]
-fn basic() -> Result<(), EErrorTracer> {
+fn basic() -> miette::Result<()> {
     let _guard = Tracer {
         console: Console {
             verbosity: Verbosity::Info,

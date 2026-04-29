@@ -4,16 +4,16 @@
 use std::path::PathBuf;
 
 use ez_tracing::{
-    console::{Console, Verbosity},
-    errors::EErrorTracer,
+    Verbosity,
+    console::Console,
     log_file::LogFile,
     testing::Testing,
-    tracer::Tracer,
+    tracer::{Tracer, errors::TrySetupTracer as ErrorTrySetupTracer},
     tracing,
 };
 
 #[test]
-fn error_handling() -> Result<(), EErrorTracer> {
+fn error_handling() -> miette::Result<()> {
     let mut tracer = Tracer {
         console: Console {
             verbosity: Verbosity::Info,
@@ -48,12 +48,12 @@ fn error_handling() -> Result<(), EErrorTracer> {
 
 fn handle_recoverable_error(
     tracer: &mut Tracer,
-    error_tracer: EErrorTracer,
-) -> Result<(), EErrorTracer> {
+    error_tracer: ErrorTrySetupTracer,
+) -> Result<(), ErrorTrySetupTracer> {
     match error_tracer {
-        EErrorTracer::InitSubscriber { .. } => Err(error_tracer),
+        ErrorTrySetupTracer::InitSubscriber { .. } => Err(error_tracer),
         // So because we can't create the LogFile, we can simply skip it
-        EErrorTracer::LogFile { .. } => {
+        ErrorTrySetupTracer::LogFile { .. } => {
             tracer.log_file = None;
             Ok(())
         }

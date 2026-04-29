@@ -1,0 +1,12 @@
+---
+source: src/tests/errors/tracer.rs
+expression: actual
+---
+[31mez_tracing::tracer::errors::TrySetupTracer::InitSubscriber[0m
+
+  [31m×[0m TrySetupTracer error
+  [31m│[0m 
+[31m  ╰─▶ [0m[31mez_tracing::tracer::errors::InitSubscriber[0m
+[31m      [0m
+[31m      [0m  [31m×[0m Could not setup subscriber, as it was already initiated
+[31m      [0m

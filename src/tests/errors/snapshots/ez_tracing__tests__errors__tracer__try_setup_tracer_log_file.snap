@@ -1,0 +1,36 @@
+---
+source: src/tests/errors/tracer.rs
+expression: actual
+---
+[31mez_tracing::tracer::errors::TrySetupTracer::InitSubscriber[0m
+
+  [31m×[0m TrySetupTracer error
+  [31m│[0m 
+[31m  ╰─▶ [0m[31mez_tracing::tracer::errors::InitSubscriber[0m
+[31m      [0m
+[31m      [0m  [31m×[0m Could not setup subscriber, as it was already initiated
+[31m      [0m
+
+[33mez_tracing::tracer::errors::TrySetupTracer::LogFile[0m
+
+  [33m⚠[0m TrySetupTracer error
+  [33m│[0m 
+[33m  ├─▶ [0m[33mez_tracing::log_file::errors::LogFile::TryCreateFileLayer[0m
+[33m  │   [0m
+[33m  │   [0m  [33m⚠[0m LogFile error
+[33m  │   [0m  [33m│[0m
+[33m  │   [0m[36m  help: [0mCheck permission?
+[33m  │   [0m
+[33m  ├─▶ [0m[33mez_tracing::log_file::errors::TryCreateFileLayer::Rolling[0m
+[33m  │   [0m
+[33m  │   [0m  [33m⚠[0m TryCreateFileLayer error
+[33m  │   [0m  [33m│[0m
+[33m  │   [0m[36m  help: [0mCheck permission?
+[33m  │   [0m
+[33m  ╰─▶ [0m[33mez_tracing::log_file::errors::Rolling[0m
+[33m      [0m
+[33m      [0m  [33m⚠[0m Could not create rolling file at path `0xDEADBEEF`.
+[33m      [0m  [33m│[0m 	 Reason: `0xDEADBEEF`
+[33m      [0m[36m  help: [0mCheck permission?
+[33m      [0m
+[36m  help: [0mCheck permission?

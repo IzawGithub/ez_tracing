@@ -1,15 +1,8 @@
-use ez_tracing::{
-    console::{Console, Verbosity},
-    errors::EErrorTracer,
-    filter::Filter,
-    tracer::Tracer,
-    tracing,
-};
+use ez_tracing::{Verbosity, console::Console, filter::Filter, tracer::Tracer, tracing};
 use serde_json::json;
 
 #[test]
-#[snafu::report]
-fn json_config() -> Result<(), EErrorTracer> {
+fn json_config() -> miette::Result<()> {
     let config_json = json!({
         "$schema": "./schema_ez_tracing.json",
         "console": {

@@ -1,80 +1,85 @@
+use core::{any::type_name, error::Error, fmt};
+
+use miette::{Diagnostic, Severity};
 use opentelemetry_otlp::ExporterBuildError as ExporterError;
-use snafu::{Backtrace, prelude::*};
 use url::ParseError as UrlError;
 
-use crate::errors::display_backtrace;
-
-const ERROR: &str = "Telemetry error:";
-
-#[derive(Debug, Snafu)]
-#[snafu(visibility(pub(super)))]
-#[non_exhaustive]
-pub enum EErrorTelemetry {
-    #[snafu(display(
-        "
-        {ERROR}
-        Connecting to OTEL server:
-            Source: '{source}'
-        {backtrace}
-        ",
-        backtrace = display_backtrace(backtrace)
-    ))]
-    Exporter {
-        source: ExporterError,
-        backtrace: Backtrace,
-    },
-    /// The URL given to connect to the server is invalid.
-    #[snafu(display(
-        "
-        {ERROR}
-        Couldn't parse URL '{url}':
-            '{source}'
-        {backtrace}
-        ",
-        backtrace = display_backtrace(backtrace)
-    ))]
-    Url {
-        url: String,
-        source: UrlError,
-        backtrace: Backtrace,
-    },
+#[derive(Debug, Clone, Eq, PartialEq)]
+pub struct Exporter {
+    pub reason: String,
 }
 
-#[cfg(test)]
-#[cfg_attr(coverage_nightly, coverage(off))]
-mod tests {
-    use url::ParseError;
-
-    use super::*;
-    use crate::testing::constants::STR_TEST;
-
-    #[test]
-    fn logger() {
-        let actual = EErrorTelemetry::Exporter {
-            source: ExporterError::InternalFailure(STR_TEST.to_owned()),
-            backtrace: Backtrace::disabled(),
-        };
-
-        insta::assert_snapshot!(actual, @"
-        Telemetry error:
-        Connecting to OTEL server:
-            Source: 'Reason: 0xDEADBEEF'
-        Backtrace: Disabled (set RUST_BACKTRACE=1)
-        ");
+impl Exporter {
+    #[inline]
+    #[must_use]
+    pub fn new(reason: &ExporterError) -> Self {
+        Self {
+            reason: reason.to_string(),
+        }
     }
-    #[test]
-    fn url() {
-        let actual = EErrorTelemetry::Url {
-            url: STR_TEST.to_owned(),
-            source: ParseError::EmptyHost,
-            backtrace: Backtrace::disabled(),
-        };
+}
 
-        insta::assert_snapshot!(actual, @"
-        Telemetry error:
-        Couldn't parse URL '0xDEADBEEF':
-            'empty host'
-        Backtrace: Disabled (set RUST_BACKTRACE=1)
-        ");
+impl Error for Exporter {}
+
+impl fmt::Display for Exporter {
+    #[inline]
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "Coudln't connect to OTEL server.\n\tReason: `{reason}`",
+            reason = self.reason
+        )
     }
+}
+
+impl Diagnostic for Exporter {
+    #[inline]
+    fn code<'a>(&'a self) -> Option<Box<dyn fmt::Display + 'a>> {
+        Some(Box::new(String::from(type_name::<Self>())))
+    }
+
+    #[inline]
+    fn severity(&self) -> Option<Severity> {
+        Some(Severity::Error)
+    }
+}
+
+/// The URL given to connect to the server is invalid.
+#[derive(Debug, Clone, Eq, PartialEq)]
+pub struct Url {
+    pub potential_url: String,
+    pub source: UrlError,
+}
+
+impl fmt::Display for Url {
+    #[inline]
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "Couldn't parse URL: `{}`", &self.potential_url)
+    }
+}
+
+impl Error for Url {
+    #[inline]
+    fn cause(&self) -> Option<&dyn Error> {
+        Some(&self.source)
+    }
+}
+
+impl Diagnostic for Url {
+    #[inline]
+    fn code<'a>(&'a self) -> Option<Box<dyn fmt::Display + 'a>> {
+        Some(Box::new(String::from(type_name::<Self>())))
+    }
+
+    #[inline]
+    fn severity(&self) -> Option<Severity> {
+        Some(Severity::Error)
+    }
+}
+
+crate::error_enum! {
+    pub TryCreateLogger: Exporter;
+    pub TryCreateTracer: Exporter;
+    pub TryCreateMetric: Exporter;
+    pub Telemetry: TryCreateLogger, TryCreateTracer, TryCreateMetric;
 }

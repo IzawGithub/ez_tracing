@@ -1,11 +1,6 @@
 use std::panic;
 
-use ez_tracing::{
-    console::{Console, Verbosity},
-    testing::Testing,
-    tracer::Tracer,
-    tracing,
-};
+use ez_tracing::{Verbosity, console::Console, testing::Testing, tracer::Tracer, tracing};
 
 #[test]
 fn log_panics() {

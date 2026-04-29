@@ -37,10 +37,10 @@ configurable [Tracer][Code Tracer] struct.
 ## Examples
 
 ```rust
-use ez_tracing::{errors::EErrorTracer, tracer::Tracer};
+use ez_tracing::tracer::{errors, Tracer};
 
 /// Log to `stdout` and `stderr` at the default `Warn` level
-fn main() -> Result<(), EErrorTracer> {
+fn main() -> Result<(), errors::TrySetupTracer> {
     let _guard = Tracer::default().try_setup_tracer()?;
     # Ok(())
 }

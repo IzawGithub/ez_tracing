@@ -1,11 +1,7 @@
 use core::time::Duration;
 use std::thread;
 
-use ez_tracing::{
-    console::{Console, Verbosity},
-    tracer::Tracer,
-    tracing,
-};
+use ez_tracing::{Verbosity, console::Console, tracer::Tracer, tracing};
 
 #[test]
 #[should_panic(expected = "Message is flushed with unwinding.")]
