@@ -9,6 +9,9 @@ the same way, in the Rust ecosystem ?
 
 Then this crate is for you!
 
+> [!NOTE]
+> This project main host is [Codeberg](https://codeberg.org/Izaw/ez_tracing).
+
 # Overview
 
 This crate provides a convinient way to setup logs and trace, using an easily
