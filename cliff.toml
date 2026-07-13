@@ -1,8 +1,8 @@
 # git-cliff ~ configuration file
 # https://git-cliff.org/docs/configuration
 
-[remote.github]
-owner = "IzawGithub"
+[remote.gitea]
+owner = "Izaw"
 repo = "ez_tracing"
 
 [changelog]
@@ -16,7 +16,7 @@ All notable changes to this project will be documented in this file.
 # See https://keats.github.io/tera/docs/#introduction
 body = """
 {%- macro remote_url() -%}
-  https://github.com/{{ remote.github.owner }}/{{ remote.github.repo }}
+  https://codeberg.org/{{ remote.gitea.owner }}/{{ remote.gitea.repo }}
 {%- endmacro -%}
 
 {% macro print_commit(commit) -%}
@@ -50,11 +50,11 @@ body = """
         {% endif -%}
     {% endfor -%}
 {% endfor -%}
-{%- if github -%}
-{% if github.contributors | filter(attribute="is_first_time", value=true) | length != 0 %}
+{%- if gitea -%}
+{% if gitea.contributors | filter(attribute="is_first_time", value=true) | length != 0 %}
   ## New Contributors ❤️
 {% endif %}\
-{% for contributor in github.contributors | filter(attribute="is_first_time", value=true) %}
+{% for contributor in gitea.contributors | filter(attribute="is_first_time", value=true) %}
   * @{{ contributor.username }} made their first contribution
     {%- if contributor.pr_number %} in \
       [#{{ contributor.pr_number }}]({{ self::remote_url() }}/pull/{{ contributor.pr_number }}) \
@@ -73,10 +73,10 @@ trim = true
 # Render body even when there are no releases to process.
 render_always = true
 # An array of regex based postprocessors to modify the changelog.
-postprocessors = [
-    # Replace the placeholder <REPO> with a URL.
-    { pattern = '<REPO>', replace = "https://github.com/IzawGithub/ez_tracing" },
-]
+# postprocessors = [
+#     # Replace the placeholder <REPO> with a URL.
+#     { pattern = '<REPO>', replace = "https://codeberg.com/Izaw/ez_tracing" },
+# ]
 # render body even when there are no releases to process
 # render_always = true
 # output file path

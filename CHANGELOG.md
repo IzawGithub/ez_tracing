@@ -2,34 +2,51 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.0](https://codeberg.org/Izaw/ez_tracing/compare/0.1.0..0.2.0) - 2026-07-13
+
+### 🚜 Refactor
+
+- *(Console)* Replace `cfg!` with newly stabilised `cfg_select!` - ([34277f5](https://codeberg.org/Izaw/ez_tracing/commit/34277f528250ce27f22c4e7f8e9ab64719573b7e))
+- *(deps)* Remove `dirs` dependency - ([aadc942](https://codeberg.org/Izaw/ez_tracing/commit/aadc9423b7e453471257c37e582d4050c49fe266))
+- *(deps)* Remove `strum` dependency - ([eab4b3e](https://codeberg.org/Izaw/ez_tracing/commit/eab4b3e218ea4d93010ce2f7bec4cd3184a4ee98))
+- *(deps)* Move `mutants` dependency to dev-dep - ([a54030e](https://codeberg.org/Izaw/ez_tracing/commit/a54030e20312f32993b4ebaac60440a19e0345f9))
+- *(deps)* Remove tap dependency - ([a338671](https://codeberg.org/Izaw/ez_tracing/commit/a3386717342021d0cad60fc5a7f969d199219a21))
+- Remove third party license file because it's absurdly huge - ([c90181a](https://codeberg.org/Izaw/ez_tracing/commit/c90181ad6131e30d2fcb918d23e3ed15d522b85e))
+- [**breaking**] Random misc fix that I'm too lazy to sort - ([a19b911](https://codeberg.org/Izaw/ez_tracing/commit/a19b9110f9c5d8c4fa31d76cb816f1dd6c34e4f3))
+- [**breaking**] Remove `common` module and move the enums in more logical categories - ([3913ff6](https://codeberg.org/Izaw/ez_tracing/commit/3913ff67e66577832db1cda56fd1f94fc477f1ba))
+
+### 📚 Documentation
+
+- *(README)* Add notice of being hosted on Codeberg - ([3a0cd4f](https://codeberg.org/Izaw/ez_tracing/commit/3a0cd4f7b74d4d9a48c91fdcfccbe95676f8e7fa))
+
 ## [0.1.0] - 2025-11-13
 
 ### 🚀 Features
 
-- *(Common)* Create common structs and enums - ([f4bdf7f](https://github.com/IzawGithub/ez_tracing/commit/f4bdf7f5686036b6ae533ca4408d177bcd36f23a))
-- *(Console)* Create `Console` struct, logging to stdout and stderr - ([417402b](https://github.com/IzawGithub/ez_tracing/commit/417402b274a78566bdbb70bc02f58e802b23dce8))
-- *(Error)* Create 'EErrorTracer' main error - ([b8f726d](https://github.com/IzawGithub/ez_tracing/commit/b8f726d1ee140b05dca7288b67c2fd4b1579f886))
-- *(Filter)* Create `Filter` struct, allows changing levels of entire crates - ([0e8b888](https://github.com/IzawGithub/ez_tracing/commit/0e8b88813f1028d6b8d8711b74bf85f667a7656a))
-- *(LogFile)* Create `LogFile` struct, allow storing traces in a possibly rotating file - ([1aec7ae](https://github.com/IzawGithub/ez_tracing/commit/1aec7aee26d3d16230d23529ead1c7f85bf67779))
-- *(Telemetry)* Create `Telemetry` struct, allowing exporting traces to any OpenTelemetry compatible system - ([30c35ad](https://github.com/IzawGithub/ez_tracing/commit/30c35adfb2894b32d71ad58a767d81c4bcf8d50c))
-- *(Testing)* Create `Testing` struct, storing traces in a programmable buffer - ([be80925](https://github.com/IzawGithub/ez_tracing/commit/be80925b275bc061c7c1f613795b4f02ada6c3ad))
-- *(Tokio)* Create `Tokio` struct, allow reading traces using the Tokio console - ([aafdb31](https://github.com/IzawGithub/ez_tracing/commit/aafdb31f6495686867ad17f60e098ae303eccc06))
-- *(Tracer)* Create `Tracer` main struct - ([e9578bf](https://github.com/IzawGithub/ez_tracing/commit/e9578bf204f588c2da82f4fcdacf96b69f44a990))
-- Create `lib.rs` entrypoint - ([e1c0906](https://github.com/IzawGithub/ez_tracing/commit/e1c0906627dbe2b6f2a536c21eae4598718c0b23))
-- Initial commit - ([b5b4a58](https://github.com/IzawGithub/ez_tracing/commit/b5b4a5802d8775d14ac427102bedc2ffbba64a1c))
+- *(Common)* Create common structs and enums - ([50b14ed](https://codeberg.org/Izaw/ez_tracing/commit/50b14ed787834d192102e0cb14f1dfe4419334ea))
+- *(Console)* Create `Console` struct, logging to stdout and stderr - ([0dd659f](https://codeberg.org/Izaw/ez_tracing/commit/0dd659f16cb8a1669742ea867a77b62b3415f3cd))
+- *(Error)* Create 'EErrorTracer' main error - ([527d8d2](https://codeberg.org/Izaw/ez_tracing/commit/527d8d2b7557d5488d20093b41570598098ab888))
+- *(Filter)* Create `Filter` struct, allows changing levels of entire crates - ([2f27016](https://codeberg.org/Izaw/ez_tracing/commit/2f2701692b7d48b94e46acb9d17a08e67e4e7b87))
+- *(LogFile)* Create `LogFile` struct, allow storing traces in a possibly rotating file - ([6fc5d40](https://codeberg.org/Izaw/ez_tracing/commit/6fc5d407cfd8d7abca7edf42a74d06fa325a1ce2))
+- *(Telemetry)* Create `Telemetry` struct, allowing exporting traces to any OpenTelemetry compatible system - ([abdd956](https://codeberg.org/Izaw/ez_tracing/commit/abdd95682f78436cf94aca4af5222f23cf5a232f))
+- *(Testing)* Create `Testing` struct, storing traces in a programmable buffer - ([565119e](https://codeberg.org/Izaw/ez_tracing/commit/565119e44c309800d638875383850cb06e4bb59b))
+- *(Tokio)* Create `Tokio` struct, allow reading traces using the Tokio console - ([3b9645a](https://codeberg.org/Izaw/ez_tracing/commit/3b9645a338c682249d3b24f4ac75981af9a9558b))
+- *(Tracer)* Create `Tracer` main struct - ([b1adfab](https://codeberg.org/Izaw/ez_tracing/commit/b1adfab9502e0e607040aae2cc25e7cb6075f9e0))
+- Create `lib.rs` entrypoint - ([2ba4677](https://codeberg.org/Izaw/ez_tracing/commit/2ba4677536104dd824df97c4929a2122c1e59741))
+- Initial commit - ([fafe45b](https://codeberg.org/Izaw/ez_tracing/commit/fafe45b84a5923e608c62fd70cccdd9ff1f3d449))
 
 ### 📚 Documentation
 
-- Add third party licenses - ([22b4a5c](https://github.com/IzawGithub/ez_tracing/commit/22b4a5c03c3dfee9ba2aab70a84cd81dae7f9dba))
+- Add third party licenses - ([4d749dc](https://codeberg.org/Izaw/ez_tracing/commit/4d749dc45d687ed0e8c6897960a97569c6a66fa0))
 
 ### 🏗️ Build
 
-- *(Dev)* Add dev dependencies - ([f7c8db3](https://github.com/IzawGithub/ez_tracing/commit/f7c8db3de952e91a9d7ebea6d86e59180dd15fc8))
-- *(Feature)* Add common features - ([2632611](https://github.com/IzawGithub/ez_tracing/commit/2632611fa84d616646cf4db0113399345963f089))
-- *(Src)* Add src dependencies - ([396ded7](https://github.com/IzawGithub/ez_tracing/commit/396ded79a6a7e5a3e860a205f98643f135628903))
+- *(Dev)* Add dev dependencies - ([3f4996e](https://codeberg.org/Izaw/ez_tracing/commit/3f4996e7d3b447fa4ac125186c90008eb34c7fcb))
+- *(Feature)* Add common features - ([74604f8](https://codeberg.org/Izaw/ez_tracing/commit/74604f86a76a7691be5584a4dd62369756ea85e5))
+- *(Src)* Add src dependencies - ([b0fcd19](https://codeberg.org/Izaw/ez_tracing/commit/b0fcd19d2b00ceebb5317243168d3df2c54dc82c))
 
 ### 🧪 Testing
 
-- *(Integration)* Create integration tests - ([b0b279b](https://github.com/IzawGithub/ez_tracing/commit/b0b279b1cb59be9996dbe35979423716542d51bb))
+- *(Integration)* Create integration tests - ([ce18f02](https://codeberg.org/Izaw/ez_tracing/commit/ce18f0272a93aeb9fc39cf622272a0e2116aad35))
 
 <!-- generated by git-cliff -->
